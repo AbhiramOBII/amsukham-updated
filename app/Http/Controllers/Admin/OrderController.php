@@ -148,6 +148,20 @@ class OrderController extends Controller
         return back()->with('success', 'Shipping address updated successfully.');
     }
 
+    public function printLabels(Request $request)
+    {
+        $request->validate(['order_ids' => 'required|array', 'order_ids.*' => 'integer|exists:orders,id']);
+
+        $orders = Order::with(['items.product', 'items.productColor.color'])
+            ->whereIn('id', $request->order_ids)
+            ->get();
+
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('admin.orders.print-labels', compact('orders'))
+            ->setPaper('a4', 'portrait');
+
+        return $pdf->stream('shipping-labels.pdf');
+    }
+
     public function create()
     {
         return view('admin.orders.create');

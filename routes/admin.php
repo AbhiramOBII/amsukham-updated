@@ -46,6 +46,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('coupons', CouponController::class)->except(['show']);
 
         Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
+        Route::post('orders/print-labels', [OrderController::class, 'printLabels'])->name('orders.print-labels');
         Route::get('orders/create', [OrderController::class, 'create'])->name('orders.create');
         Route::post('orders', [OrderController::class, 'store'])->name('orders.store');
         Route::get('orders/export-csv', [OrderController::class, 'exportCsv'])->name('orders.export-csv');

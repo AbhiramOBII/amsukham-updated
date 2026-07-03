@@ -9,6 +9,10 @@
             <div class="flex items-center justify-between">
                 <h2 class="text-lg font-semibold text-gray-800">Orders</h2>
                 <div class="flex gap-2">
+                    <button type="button" id="printLabelsBtn" onclick="submitPrintLabels()" class="hidden inline-flex items-center gap-2 px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 text-sm font-medium">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                        Print Labels (<span id="selectedCount">0</span>)
+                    </button>
                     <a href="{{ route('admin.orders.create') }}" class="inline-flex items-center gap-2 px-4 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-900 text-sm font-medium">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                         Create Order
@@ -66,6 +70,9 @@
         <table class="w-full">
             <thead class="bg-gray-50">
                 <tr>
+                    <th class="px-4 py-3 text-center">
+                        <input type="checkbox" id="selectAll" class="w-4 h-4 cursor-pointer accent-amber-600" onchange="toggleSelectAll(this)">
+                    </th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Order #</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Customer</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Products</th>
@@ -79,6 +86,9 @@
             <tbody class="divide-y divide-gray-200">
                 @forelse($orders as $order)
                     <tr>
+                        <td class="px-4 py-4 text-center">
+                            <input type="checkbox" name="order_ids[]" value="{{ $order->id }}" class="order-checkbox w-4 h-4 cursor-pointer accent-amber-600" onchange="updateSelection()">
+                        </td>
                         <td class="px-6 py-4 whitespace-nowrap font-medium text-gray-900">{{ $order->order_number }}</td>
                         <td class="px-6 py-4">
                             <div class="text-sm font-medium text-gray-900">{{ $order->billing_name }}</div>
@@ -131,7 +141,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="8" class="px-6 py-4 text-center text-gray-500">No orders found</td></tr>
+                    <tr><td colspan="9" class="px-6 py-4 text-center text-gray-500">No orders found</td></tr>
                 @endforelse
             </tbody>
         </table>
@@ -139,3 +149,40 @@
     @if($orders->hasPages())<div class="p-6 border-t border-gray-200">{{ $orders->links() }}</div>@endif
 </div>
 @endsection
+
+@push('scripts')
+<script>
+function toggleSelectAll(master) {
+    document.querySelectorAll('.order-checkbox').forEach(cb => cb.checked = master.checked);
+    updateSelection();
+}
+
+function updateSelection() {
+    const checked = document.querySelectorAll('.order-checkbox:checked');
+    const btn = document.getElementById('printLabelsBtn');
+    document.getElementById('selectedCount').textContent = checked.length;
+    btn.classList.toggle('hidden', checked.length === 0);
+    btn.classList.toggle('inline-flex', checked.length > 0);
+}
+
+function submitPrintLabels() {
+    const checked = document.querySelectorAll('.order-checkbox:checked');
+    if (!checked.length) return;
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = '{{ route("admin.orders.print-labels") }}';
+    form.target = '_blank';
+    const csrf = document.createElement('input');
+    csrf.type = 'hidden'; csrf.name = '_token'; csrf.value = '{{ csrf_token() }}';
+    form.appendChild(csrf);
+    checked.forEach(cb => {
+        const inp = document.createElement('input');
+        inp.type = 'hidden'; inp.name = 'order_ids[]'; inp.value = cb.value;
+        form.appendChild(inp);
+    });
+    document.body.appendChild(form);
+    form.submit();
+    document.body.removeChild(form);
+}
+</script>
+@endpush

@@ -91,6 +91,23 @@ class StockDeductionTest extends TestCase
         ];
     }
 
+    private function postWebhook(array $payload): \Illuminate\Testing\TestResponse
+    {
+        $body = json_encode($payload);
+        $secret = config('services.razorpay.webhook_secret');
+        $signature = $secret ? hash_hmac('sha256', $body, $secret) : 'no-secret';
+
+        return $this->call(
+            'POST',
+            '/webhooks/razorpay',
+            [],
+            [],
+            [],
+            ['HTTP_X-Razorpay-Signature' => $signature, 'CONTENT_TYPE' => 'application/json'],
+            $body
+        );
+    }
+
     // -----------------------------------------------------------------------
     // CART TESTS — stock must NEVER change when adding/updating cart
     // -----------------------------------------------------------------------
@@ -152,7 +169,7 @@ class StockDeductionTest extends TestCase
         $product = $this->createProduct(8);
         $order = $this->createPendingOrder($product, 1, 'order_rp_001');
 
-        $this->postJson('/webhooks/razorpay',
+        $this->postWebhook(
             $this->webhookPayload('payment.captured', 'order_rp_001'));
 
         $this->assertSame(7, $product->fresh()->stock);
@@ -164,7 +181,7 @@ class StockDeductionTest extends TestCase
         $product = $this->createProduct(8);
         $order = $this->createPendingOrder($product, 3, 'order_rp_002');
 
-        $this->postJson('/webhooks/razorpay',
+        $this->postWebhook(
             $this->webhookPayload('payment.captured', 'order_rp_002'));
 
         $this->assertSame(5, $product->fresh()->stock);
@@ -179,7 +196,7 @@ class StockDeductionTest extends TestCase
         $product = $this->createProduct(8);
         $order = $this->createPendingOrder($product, 1, 'order_rp_003');
 
-        $this->postJson('/webhooks/razorpay',
+        $this->postWebhook(
             $this->webhookPayload('payment.failed', 'order_rp_003'));
 
         $this->assertSame(7, $product->fresh()->stock);
@@ -197,8 +214,8 @@ class StockDeductionTest extends TestCase
 
         $payload = $this->webhookPayload('payment.captured', 'order_rp_004');
 
-        $this->postJson('/webhooks/razorpay', $payload);
-        $this->postJson('/webhooks/razorpay', $payload); // duplicate
+        $this->postWebhook($payload);
+        $this->postWebhook($payload); // duplicate
 
         $this->assertSame(7, $product->fresh()->stock); // deducted exactly once
     }
