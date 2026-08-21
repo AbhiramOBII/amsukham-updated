@@ -98,7 +98,7 @@
                             <div class="flex -space-x-2">
                                 @foreach($order->items->take(4) as $item)
                                     @if($item->product && $item->product->thumbnail)
-                                        <img src="{{ asset('storage/' . $item->product->thumbnail->path) }}" alt="{{ $item->product_name }}" class="w-8 h-8 rounded-full object-cover border-2 border-white shadow-sm" title="{{ $item->product_name }}">
+                                        <img src="{{ $item->product->thumbnail->url }}" alt="{{ $item->product_name }}" class="w-8 h-8 rounded-full object-cover border-2 border-white shadow-sm" title="{{ $item->product_name }}">
                                     @else
                                         <div class="w-8 h-8 rounded-full bg-gray-200 border-2 border-white shadow-sm flex items-center justify-center" title="{{ $item->product_name }}">
                                             <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>

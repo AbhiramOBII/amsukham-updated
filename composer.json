@@ -11,6 +11,7 @@
         "filament/filament": "^5.2",
         "laravel/framework": "^12.0",
         "laravel/tinker": "^2.10.1",
+        "league/flysystem-aws-s3-v3": "^3.35",
         "razorpay/razorpay": "^2.9"
     },
     "require-dev": {

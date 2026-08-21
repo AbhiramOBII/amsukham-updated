@@ -24,17 +24,19 @@ class MediaController extends Controller
 
         $uploaded = [];
 
+        $disk = env('MEDIA_DISK') ?: (env('DO_SPACES_KEY') ? 'spaces' : 'public');
+
         if ($request->hasFile('files')) {
             foreach ($request->file('files') as $file) {
                 $fileName = Str::uuid() . '.' . $file->getClientOriginalExtension();
-                $path = $file->storeAs('media', $fileName, 'public');
+                $path = $file->storeAs('media', $fileName, $disk);
 
                 $media = Media::create([
                     'name' => pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME),
                     'file_name' => $fileName,
                     'mime_type' => $file->getMimeType(),
                     'path' => $path,
-                    'disk' => 'public',
+                    'disk' => $disk,
                     'size' => $file->getSize(),
                 ]);
 
