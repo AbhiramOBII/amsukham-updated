@@ -29,7 +29,7 @@ class MediaController extends Controller
         if ($request->hasFile('files')) {
             foreach ($request->file('files') as $file) {
                 $fileName = Str::uuid() . '.' . $file->getClientOriginalExtension();
-                $path = $file->storeAs('media', $fileName, $disk);
+                $path = Storage::disk($disk)->putFileAs('media', $file, $fileName, 'public');
 
                 $media = Media::create([
                     'name' => pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME),
