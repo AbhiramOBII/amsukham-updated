@@ -19,7 +19,7 @@ class MediaController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'files.*' => 'required|file|mimes:jpeg,jpg,png,gif,webp,svg|max:5120',
+            'files.*' => 'required|file|mimes:jpeg,jpg,png,gif,webp,svg|max:2048',
         ]);
 
         $uploaded = [];
