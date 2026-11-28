@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\SiteSetting;
+use App\Support\HtmlSanitizer;
 use Illuminate\Http\Request;
 
 class SiteSettingController extends Controller
@@ -16,9 +17,15 @@ class SiteSettingController extends Controller
 
     public function update(Request $request)
     {
-        $data = $request->except('_token');
+        $data = $request->except(['_token', '_method']);
+        $richTextKeys = SiteSetting::where('type', 'richtext')->pluck('key')->all();
 
         foreach ($data as $key => $value) {
+            if (in_array($key, $richTextKeys, true)) {
+                // Rich text may be cleared (falls back to the default page content).
+                $value = HtmlSanitizer::clean(is_string($value) ? $value : null);
+            }
+
             if ($value !== null) {
                 $existing = SiteSetting::where('key', $key)->first();
                 if ($existing) {
@@ -70,6 +77,8 @@ class SiteSettingController extends Controller
             ['key' => 'razorpay_secret', 'value' => '', 'type' => 'password', 'group' => 'payment', 'label' => 'Razorpay Secret'],
             ['key' => 'razorpay_mode', 'value' => 'test', 'type' => 'select', 'group' => 'payment', 'label' => 'Razorpay Mode'],
         ];
+
+        $defaults = array_merge($defaults, SiteSetting::policyDefaults());
 
         foreach ($defaults as $setting) {
             SiteSetting::firstOrCreate(

@@ -16,7 +16,7 @@ class ViewServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        View::composer(['partials.footer', 'partials.header', 'partials.mobile-menu', 'partials.topbar', 'pages.contact', 'pages.about'], function ($view) {
+        View::composer(['partials.footer', 'partials.header', 'partials.mobile-menu', 'partials.topbar', 'pages.contact', 'pages.about', 'pages.policies.*'], function ($view) {
             static $footerCategories = null;
             static $siteSettings = null;
 

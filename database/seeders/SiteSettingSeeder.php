@@ -31,6 +31,8 @@ class SiteSettingSeeder extends Seeder
             ['key' => 'social_pinterest', 'value' => '', 'type' => 'text', 'group' => 'social', 'label' => 'Pinterest URL'],
         ];
 
+        $defaults = array_merge($defaults, SiteSetting::policyDefaults());
+
         foreach ($defaults as $setting) {
             SiteSetting::firstOrCreate(
                 ['key' => $setting['key']],

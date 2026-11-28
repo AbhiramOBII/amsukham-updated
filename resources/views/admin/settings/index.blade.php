@@ -33,6 +33,21 @@
                                         rows="3"
                                         class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"
                                     >{{ $setting->value }}</textarea>
+                                @elseif($setting->type === 'richtext')
+                                    <textarea
+                                        name="{{ $setting->key }}"
+                                        id="{{ $setting->key }}"
+                                        class="richtext-editor w-full border border-gray-300 rounded px-3 py-2"
+                                    >{{ $setting->value }}</textarea>
+                                    @isset(\App\Models\SiteSetting::POLICIES[$setting->key])
+                                        <template id="{{ $setting->key }}_default">@include(\App\Models\SiteSetting::POLICIES[$setting->key][1])</template>
+                                        <div class="flex items-center justify-between gap-4 mt-2">
+                                            <p class="text-xs text-gray-500">Leave empty to keep showing the built-in text on the website.</p>
+                                            <button type="button" onclick="loadPolicyDefault('{{ $setting->key }}')" class="text-sm text-amber-600 hover:text-amber-700 whitespace-nowrap">
+                                                Start from current page text
+                                            </button>
+                                        </div>
+                                    @endisset
                                 @elseif($setting->type === 'password')
                                     <div class="relative">
                                         <input 
@@ -103,6 +118,31 @@
 
 @push('scripts')
 <script>
+    const richTextEditors = {};
+
+    document.querySelectorAll('textarea.richtext-editor').forEach((el) => {
+        ClassicEditor.create(el, {
+            toolbar: ['heading', '|', 'bold', 'italic', 'link', '|', 'bulletedList', 'numberedList', 'blockQuote', 'insertTable', '|', 'undo', 'redo'],
+            heading: {
+                options: [
+                    { model: 'paragraph', title: 'Paragraph', class: 'ck-heading_paragraph' },
+                    { model: 'heading2', view: 'h2', title: 'Heading', class: 'ck-heading_heading2' },
+                    { model: 'heading3', view: 'h3', title: 'Subheading', class: 'ck-heading_heading3' },
+                ],
+            },
+        }).then((editor) => {
+            richTextEditors[el.id] = editor;
+        }).catch(console.error);
+    });
+
+    function loadPolicyDefault(key) {
+        const editor = richTextEditors[key];
+        const template = document.getElementById(key + '_default');
+        if (!editor || !template) return;
+        if (editor.getData().trim() !== '' && !confirm('Replace what is in the editor with the current page text?')) return;
+        editor.setData(template.innerHTML);
+    }
+
     function togglePassword(id) {
         const input = document.getElementById(id);
         input.type = input.type === 'password' ? 'text' : 'password';
