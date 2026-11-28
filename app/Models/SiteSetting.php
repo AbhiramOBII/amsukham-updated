@@ -9,6 +9,26 @@ class SiteSetting extends Model
 {
     protected $fillable = ['key', 'value', 'type', 'group', 'label'];
 
+    /**
+     * Policy pages editable from Admin > Settings. Key => [label, default content view].
+     */
+    public const POLICIES = [
+        'policy_refund' => ['Refund & Return Policy', 'pages.policies.refund'],
+        'policy_privacy' => ['Privacy Policy', 'pages.policies.privacy'],
+        'policy_terms' => ['Terms of Service', 'pages.policies.terms'],
+    ];
+
+    /** Setting rows for the policy pages (empty value = show default content). */
+    public static function policyDefaults(): array
+    {
+        $rows = [];
+        foreach (self::POLICIES as $key => [$label]) {
+            $rows[] = ['key' => $key, 'value' => null, 'type' => 'richtext', 'group' => 'policies', 'label' => $label];
+        }
+
+        return $rows;
+    }
+
     public static function get($key, $default = null)
     {
         return Cache::remember("site_setting_{$key}", 3600, function () use ($key, $default) {

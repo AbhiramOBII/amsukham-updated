@@ -7,6 +7,8 @@ use App\Models\Category;
 use App\Models\ContactSubmission;
 use App\Models\Product;
 use App\Models\SeoSetting;
+use App\Models\SiteSetting;
+use App\Support\HtmlSanitizer;
 use Illuminate\Http\Request;
 
 class HomeController extends Controller
@@ -104,18 +106,32 @@ class HomeController extends Controller
     public function terms()
     {
         $seo = SeoSetting::getForPage('terms');
-        return view('pages.terms', compact('seo'));
+        $policyHtml = $this->policyHtml('policy_terms');
+        return view('pages.terms', compact('seo', 'policyHtml'));
     }
 
     public function privacy()
     {
         $seo = SeoSetting::getForPage('privacy');
-        return view('pages.privacy', compact('seo'));
+        $policyHtml = $this->policyHtml('policy_privacy');
+        return view('pages.privacy', compact('seo', 'policyHtml'));
     }
 
     public function returnPolicy()
     {
         $seo = SeoSetting::getForPage('return-policy');
-        return view('pages.return-policy', compact('seo'));
+        $policyHtml = $this->policyHtml('policy_refund');
+        return view('pages.return-policy', compact('seo', 'policyHtml'));
+    }
+
+    /**
+     * Admin-edited policy HTML, sanitized; null when not set so the page
+     * falls back to its default content.
+     */
+    private function policyHtml(string $key): ?string
+    {
+        $html = HtmlSanitizer::clean(SiteSetting::get($key));
+
+        return trim(strip_tags($html)) === '' ? null : $html;
     }
 }
